@@ -313,311 +313,234 @@ else:
     print("Multiple Linear Regression has higher R².")
 
 EX 4
-import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
-from sklearn import tree
-from sklearn.model_selection import train_test_split
-from sklearn.tree import DecisionTreeClassifier
 from sklearn.ensemble import RandomForestClassifier
-from sklearn.metrics import classification_report, accuracy_score, precision_score, recall_score, f1_score
+from sklearn.tree import DecisionTreeClassifier,plot_tree
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import confusion_matrix, accuracy_score,classification_report
+df=pd.read_csv("IRIS.csv")
+x=df.drop('species',axis=1)
+y=df['species']
+print(df.isnull().sum())
+print(df.duplicated().sum())
+default=df.drop_duplicates()
+print(df.duplicated().sum())
 
-df = pd.read_csv("diabetes.csv")
-
-X = df.drop(columns=["Outcome"])
-y = df["Outcome"]
-
-X_train, X_test, y_train, y_test = train_test_split(
-    X, y, test_size=0.3, random_state=42
-)
-
-dt_model = DecisionTreeClassifier(max_depth=3, random_state=42)
-dt_model.fit(X_train, y_train)
-dt_preds = dt_model.predict(X_test)
-
-print("==============================================")
-print("         DECISION TREE INDEPENDENT REPORT")
-print("==============================================")
-print(classification_report(y_test, dt_preds))
-
-dt_metrics = [
-    accuracy_score(y_test, dt_preds),
-    precision_score(y_test, dt_preds, average='macro'),
-    recall_score(y_test, dt_preds, average='macro'),
-    f1_score(y_test, dt_preds, average='macro')
-]
-
-plt.figure(figsize=(14, 8))
-tree.plot_tree(
-    dt_model,
-    feature_names=X.columns,
-    class_names=['Non-Diabetic', 'Diabetic'],
-    filled=True,
-    rounded=True,
-    fontsize=10
-)
-plt.title("Visual Architecture of the Trained Decision Tree", fontsize=14, fontweight='bold')
-plt.tight_layout()
+x_train,x_test,y_train,y_test=train_test_split(x,y,test_size=0.2,random_state=42)
+dt=DecisionTreeClassifier(random_state=42)
+dt.fit(x_train,y_train)
+yp=dt.predict(x_test)
+print(confusion_matrix(y_test,yp))
+print(accuracy_score(y_test,yp))
+rf=RandomForestClassifier(n_estimators=100,random_state=42)
+rf.fit(x_train,y_train)
+yp1=rf.predict(x_test)
+print(confusion_matrix(y_test,yp1))
+print(accuracy_score(y_test,yp1))
+plt.bar(['Decision tree','Random forest'], [accuracy_score(y_test,yp),accuracy_score(y_test,yp1)])
+plt.ylabel("Accuracy")
 plt.show()
+print(classification_report(y_test,yp))
+print(classification_report(y_test,yp1))
 
-rf_model = RandomForestClassifier(n_estimators=100, max_depth=3, random_state=42)
-rf_model.fit(X_train, y_train)
-rf_preds = rf_model.predict(X_test)
-
-print("\n==============================================")
-print("      RANDOM FOREST INDEPENDENT REPORT")
-print("==============================================")
-print(classification_report(y_test, rf_preds))
-
-rf_metrics = [
-    accuracy_score(y_test, rf_preds),
-    precision_score(y_test, rf_preds, average='macro'),
-    recall_score(y_test, rf_preds, average='macro'),
-    f1_score(y_test, rf_preds, average='macro')
-]
-
-single_tree = rf_model.estimators_[0]
-
-plt.figure(figsize=(14, 8))
-tree.plot_tree(
-    single_tree,
-    feature_names=X.columns,
-    class_names=['Non-Diabetic', 'Diabetic'],
-    filled=True,
-    rounded=True,
-    fontsize=10
-)
-plt.title(
-    "Visual Architecture of an Individual Tree inside the Random Forest",
-    fontsize=14,
-    fontweight='bold'
-)
-plt.tight_layout()
-plt.show()
-
-metrics_labels = ['Accuracy', 'Precision', 'Recall', 'F1-Score']
-
-comparison_df = pd.DataFrame({
-    'Evaluation Metric': metrics_labels,
-    'Decision Tree': dt_metrics,
-    'Random Forest': rf_metrics
-})
-
-comparison_df['Net Improvement'] = comparison_df['Random Forest'] - comparison_df['Decision Tree']
-
-print("\n==============================================")
-print("      FINAL COMPARISON METRICS SUMMARY")
-print("==============================================")
-print(comparison_df.to_string(index=False, float_format=lambda x: f"{x:.4f}"))
-
-plt.figure(figsize=(9, 5.5))
-plt.plot(metrics_labels, dt_metrics, 'o-r', label='Decision Tree', linewidth=2.5, markersize=8)
-plt.plot(metrics_labels, rf_metrics, 's-g', label='Random Forest', linewidth=2.5, markersize=8)
-
-for i, (d_val, r_val) in enumerate(zip(dt_metrics, rf_metrics)):
-    plt.text(i, d_val - 0.015, f'{d_val:.3f}', ha='center', va='top', color='#C0392B', fontweight='bold')
-    plt.text(i, r_val + 0.015, f'{r_val:.3f}', ha='center', va='bottom', color='#1E8449', fontweight='bold')
-
-plt.title(
-    'Diabetes Classification: Decision Tree vs Random Forest Trend Lines',
-    fontweight='bold',
-    fontsize=13,
-    pad=15
-)
-plt.ylabel('Performance Index Score (0.0 - 1.0)', fontsize=11)
-plt.xlabel('Statistical Evaluation Benchmarks', fontsize=11)
-plt.ylim(min(dt_metrics) - 0.05, max(rf_metrics) + 0.06)
-plt.grid(True, linestyle='--', alpha=0.4)
-plt.legend(loc='lower right', frameon=True, shadow=True, fontsize=10)
-plt.tight_layout()
+plt.figure(figsize=(12,6))
+plot_tree(dt,feature_names=x.columns,class_names=dt.classes_,filled=True)
 plt.show()
 
 EX 5
-import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
-from sklearn.datasets import load_iris
-from sklearn.model_selection import train_test_split
-from sklearn.preprocessing import StandardScaler
 from sklearn.svm import SVC
-from sklearn.metrics import (
-    accuracy_score, precision_score, recall_score, f1_score,
-    confusion_matrix, classification_report, ConfusionMatrixDisplay
-)
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import confusion_matrix, accuracy_score,classification_report
+from sklearn.preprocessing import StandardScaler
+df=pd.read_csv("winequality-red.csv")
+print(df.head())
+print(df.isnull().sum())
+print(df.duplicated().sum())
+df=df.drop_duplicates()
+print(df.duplicated().sum())
+x= df[['alcohol', 'volatile acidity']]
+y = (df['quality'] >= 6).astype(int)
+x_train,x_test,y_train,y_test=train_test_split(x,y,test_size=0.2,random_state=42)
+sc=StandardScaler()
+x_train=sc.fit_transform(x_train)
+x_test=sc.transform(x_test)
+model=SVC(kernel='linear')
+model.fit(x_train,y_train)
+yp=model.predict(x_test)
+print(confusion_matrix(y_test,yp))
+print(accuracy_score(y_test,yp))
+plt.scatter(y_test,yp)
+plt.xlabel("actual")
+plt.ylabel("predicted")
+plt.show()
 
-iris = load_iris()
-print("Dataset Loaded Successfully!")
+plt.scatter(x.iloc[:,0],x.iloc[:,1],c=y)
+plt.xlabel("alcohol")
+plt.ylabel("alocohol volatile")
+plt.title("graph")
+plt.show()
 
-df = pd.DataFrame(iris.data, columns=iris.feature_names)
-df["target"] = iris.target
+plt.scatter(x_train[:,0],x_train[:,1],c=y_train)
 
-print("\nFirst 5 Rows:")
+w=model.coef_[0]
+b=model.intercept_[0]
+plt.plot(x_train[:,0],-(w[0]*x_train[:,0]+b)/w[1])
+plt.xlabel("alcohol")
+plt.ylabel("alocohol volatile")
+plt.title("graph")
+plt.show()
+
+EX 6
+
+# K-Means Clustering
+
+# 1. Import libraries
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.cluster import KMeans
+
+# 2. Load dataset
+df = pd.read_csv("Mall_Customers.csv")
+
+# 3. Explore dataset
+print(df.head())
+print("Shape:", df.shape)
+print("Missing Values:", df.isnull().sum().sum())
+
+# 4. Select input columns
+X = df[['Annual Income (k$)', 'Spending Score (1-100)']]
+X = X.dropna()
+
+
+# Elbow Method
+wcss = []
+
+for i in range(1, 11):
+    model = KMeans(n_clusters=i)
+    model.fit(X)
+    wcss.append(model.inertia_)
+
+plt.plot(wcss)
+plt.xlabel("Number of Clusters")
+plt.ylabel("WCSS")
+plt.show()
+
+# Apply K-Means
+model = KMeans(n_clusters=5)
+model.fit(X)
+pred = model.predict(X)
+df['Cluster'] = pred
+
+# Display Results
 print(df.head())
 
-print("\nDataset Shape:")
-print(df.shape)
+# Visualize Clusters
+plt.scatter(X.iloc[:, 0], X.iloc[:, 1], c=df['Cluster'])
+plt.xlabel("Annual Income")
+plt.ylabel("Spending Score")
+plt.show()
+EX 7
 
-print("\nDataset Information:")
-df.info()
+# Principal Component Analysis (PCA)
 
-print("\nStatistical Summary:")
-print(df.describe())
+# 1. Import libraries
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.preprocessing import StandardScaler
+from sklearn.decomposition import PCA
 
-print("\nMissing Values:")
-print(df.isnull().sum())
+# 2. Load dataset
+df = pd.read_csv("diabetes.csv")
 
-print("\nNumber of Duplicate Rows:")
-print(df.duplicated().sum())
+# 3. Explore dataset
+print(df.head())
+print("Shape:", df.shape)
+print("Missing Values:", df.isnull().sum().sum())
 
-df = df.drop_duplicates().reset_index(drop=True)
+# 4. Select input features
+X = df.drop('Outcome', axis=1)
 
-print("Number of Duplicate Rows After Removal:")
-print(df.duplicated().sum())
+# 5. Scale the data
+sc = StandardScaler()
+X_scaled = sc.fit_transform(X)
 
-print("Dataset Shape After Removing Duplicates:")
-print(df.shape)
+# 6. Apply PCA
+pca = PCA(n_components=2)
+X_pca = pca.fit_transform(X_scaled)
 
-df = df[df["target"].isin([0, 1])].reset_index(drop=True)
+# 7. Display results
+print("Original Shape:", X.shape)
+print("Reduced Shape:", X_pca.shape)
+print("Eigenvalues:", pca.explained_variance_)
+print("Eigenvectors:\n", pca.components_)
+print("Explained Variance Ratio:", pca.explained_variance_ratio_)
 
-print("\nSelected Classes:")
-print(iris.target_names[[0, 1]])
-
-print("\nTarget Value Counts:")
-print(df["target"].value_counts())
-
-X = df.drop("target", axis=1)
-y = df["target"]
-
-print("\nFeatures:")
-print(X.columns)
-
-print("\nFeature Shape:")
-print(X.shape)
-
-print("\nTarget Shape:")
-print(y.shape)
-
-plt.figure(figsize=(8, 6))
-
-for i, name in zip([0, 1], iris.target_names[[0, 1]]):
-    plt.scatter(X.loc[y == i, X.columns[2]], X.loc[y == i, X.columns[3]], label=name)
-
-plt.xlabel("Petal Length (cm)")
-plt.ylabel("Petal Width (cm)")
-plt.title("Iris Dataset - Binary Classification")
-plt.legend()
-plt.grid(True)
+# 8. Visualize PCA
+plt.scatter(X_pca[:, 0], X_pca[:, 1], c=df['Outcome'])
+plt.xlabel("Principal Component 1")
+plt.ylabel("Principal Component 2")
+plt.title("PCA Visualization")
 plt.show()
 
+EX 8
+
+# Artificial Neural Network
+
+# 1. Import libraries
+import pandas as pd
+import matplotlib.pyplot as plt
+import tensorflow as tf
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.metrics import accuracy_score, confusion_matrix
+
+# 2. Load dataset
+df = pd.read_csv("diabetes.csv")
+
+# 3. Explore dataset
+print(df.head())
+print("Shape:", df.shape)
+print("Missing Values:", df.isnull().sum().sum())
+
+# 4. Select input and output
+X = df.drop('Outcome', axis=1)
+y = df['Outcome']
+
+# 5. Split dataset
 X_train, X_test, y_train, y_test = train_test_split(
-    X, y, test_size=0.20, random_state=42, stratify=y
+    X, y, test_size=0.2, random_state=42
 )
 
-print("\nTraining Samples:", X_train.shape[0])
-print("Testing Samples:", X_test.shape[0])
+# 6. Scale the data
+sc = StandardScaler()
+X_train = sc.fit_transform(X_train)
+X_test = sc.transform(X_test)
 
-scaler = StandardScaler()
-X_train_scaled = scaler.fit_transform(X_train)
-X_test_scaled = scaler.transform(X_test)
+# 7. Build ANN model
+model = tf.keras.Sequential([
+    tf.keras.layers.Dense(8, activation='relu', input_shape=(X_train.shape[1],)),
+    tf.keras.layers.Dense(4, activation='relu'),
+    tf.keras.layers.Dense(1, activation='sigmoid')
+])
 
-print("\nFeature Scaling Completed!")
+# 8. Compile and train model
+model.compile(optimizer='adam',loss='binary_crossentropy', metrics=['accuracy'])
 
-svm_model = SVC(kernel="linear", C=1.0)
-print("SVM Model Created Successfully!")
+history = model.fit(X_train, y_train, epochs=50, batch_size=32)
 
-svm_model.fit(X_train_scaled, y_train)
-print("SVM Model Trained Successfully!")
+# 9. Predict and evaluate
+pred = model.predict(X_test)
+pred = (pred > 0.5).astype(int)
 
-y_pred = svm_model.predict(X_test_scaled)
+print("Accuracy:", accuracy_score(y_test, pred))
+print("Confusion Matrix:\n", confusion_matrix(y_test, pred))
 
-print("\nPredictions Generated Successfully!")
-print("\nFirst 10 Predictions:")
-print(y_pred[:10])
-
-print("\nFirst 10 Actual Values:")
-print(y_test.values[:10])
-
-accuracy = accuracy_score(y_test, y_pred)
-print("\nAccuracy:", accuracy)
-
-precision = precision_score(y_test, y_pred, average="weighted")
-recall = recall_score(y_test, y_pred, average="weighted")
-f1 = f1_score(y_test, y_pred, average="weighted")
-
-print("Precision:", precision)
-print("Recall :", recall)
-print("F1 Score :", f1)
-
-print("\nClassification Report:")
-print(classification_report(y_test, y_pred, target_names=iris.target_names[[0, 1]]))
-
-cm = confusion_matrix(y_test, y_pred)
-print("\nConfusion Matrix:")
-print(cm)
-
-disp = ConfusionMatrixDisplay(
-    confusion_matrix=cm,
-    display_labels=iris.target_names[[0, 1]]
-)
-disp.plot()
-plt.title("SVM Confusion Matrix")
-plt.show()
-
-X_2d = df.iloc[:, [2, 3]]
-y_2d = df["target"]
-
-scaler_2d = StandardScaler()
-X_2d_scaled = scaler_2d.fit_transform(X_2d)
-
-linear_svm = SVC(kernel="linear", C=1.0)
-linear_svm.fit(X_2d_scaled, y_2d)
-
-print("\nLinear SVM for Visualization Trained Successfully!")
-
-w = linear_svm.coef_[0]
-b = linear_svm.intercept_[0]
-
-x_values = np.linspace(
-    X_2d_scaled[:, 0].min() - 1,
-    X_2d_scaled[:, 0].max() + 1,
-    500
-)
-
-hyperplane = -(w[0] * x_values + b) / w[1]
-margin_positive = -(w[0] * x_values + b - 1) / w[1]
-margin_negative = -(w[0] * x_values + b + 1) / w[1]
-
-plt.figure(figsize=(10, 7))
-
-plt.scatter(
-    X_2d_scaled[y_2d.values == 0, 0],
-    X_2d_scaled[y_2d.values == 0, 1],
-    label="Setosa"
-)
-
-plt.scatter(
-    X_2d_scaled[y_2d.values == 1, 0],
-    X_2d_scaled[y_2d.values == 1, 1],
-    label="Versicolor"
-)
-
-plt.plot(x_values, hyperplane, linewidth=2, label="Hyperplane")
-plt.plot(x_values, margin_positive, linestyle="--", label="Margin")
-plt.plot(x_values, margin_negative, linestyle="--")
-
-plt.scatter(
-    linear_svm.support_vectors_[:, 0],
-    linear_svm.support_vectors_[:, 1],
-    s=120,
-    facecolors="none",
-    edgecolors="black",
-    linewidths=2,
-    label="Support Vectors"
-)
-
-plt.xlabel("Petal Length (Scaled)")
-plt.ylabel("Petal Width (Scaled)")
-plt.title("Linear SVM: Hyperplane, Margin and Support Vectors")
-plt.legend()
-plt.grid(True)
+# 10. Plot accuracy
+plt.plot(history.history['accuracy'])
+plt.xlabel("Epochs")
+plt.ylabel("Accuracy")
+plt.title("ANN Training Accuracy")
 plt.show()
